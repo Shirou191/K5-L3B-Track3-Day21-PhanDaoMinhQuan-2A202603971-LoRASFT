@@ -4,7 +4,7 @@ Tên nhóm: PhanDaoMinhQuan (cá nhân) · Lớp: L3B · Repo: K5-L3B-Track3-Day
 
 | STT | Họ và tên | MSSV | Vai trò | Đã nộp link LMS |
 |---|---|---|---|---|
-| 1 | Phan Đào Minh Quân (trưởng nhóm) | 2A202603971 | làm toàn bộ (cá nhân) | chưa |
+| 1 | Phan Đào Minh Quân (trưởng nhóm) | 2A202603971 | làm toàn bộ (cá nhân) | Có |
 
 # Cá nhân
 
