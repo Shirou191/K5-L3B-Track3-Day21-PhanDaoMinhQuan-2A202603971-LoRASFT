@@ -1,34 +1,42 @@
 # LAB 21 · Báo cáo (1 trang)
 
-Nhóm: [điền tên thành viên] · Máy: [điền: Colab T4 / GPU / Mac / CPU] · Adapter: [điền: live do nhóm train / recorded của GV]
-Đường: [điền: LogiX / tự do: dữ liệu của nhóm, benchmark của nhóm, hay cả hai] · Model: [điền: Qwen3-0.6B hoặc model nhóm chọn]
-Repo: [điền tên repo theo SUBMISSION.md] · Thành viên và đóng góp: xem `TEAM.md`
-Link adapter / GGUF: [điền link HF hoặc Drive] · Công cụ AI đã dùng: [điền, hoặc "không"]
+Nhóm: Phan Đào Minh Quân (cá nhân) · Máy: Kaggle GPU T4 (train + bước 3, 4); mask audit chạy trên laptop RTX 3050 4GB · Adapter: live do nhóm train (trên Kaggle)
+Đường: LogiX · Model: Qwen/Qwen3-0.6B
+Repo: K5-L3B-Track3-Day21-PhanDaoMinhQuan-2A202603971-LoRASFT · Thành viên và đóng góp: xem `TEAM.md`
+Link adapter / GGUF: chưa upload lên HF/Drive; adapter (`n21-lora-adapter.zip`) và 3 file GGUF nằm trong tab Output của notebook Kaggle `qunphanominh/lab21-kaggle` · Công cụ AI đã dùng: Claude Code (Claude Opus 5.5): dựng môi trường, notebook Kaggle, soạn nháp báo cáo từ `results/`
 
 ## 1 · Mask audit
-[viết 2–3 câu: phần nào được tính loss, phần nào bị loại, vì sao]
+Chỉ 37/1194 token (3.1%) mang loss: đúng một khối `<tool_call>…</tool_call><|im_end|>` của quyết định cuối trong dòng. System prompt, luật, schema, câu user, các tool call trước đó và mọi `<tool_response>` chỉ là context, vì tool result là lời của database chứ không phải của model, train lên nó là dạy model tự bịa observation. Mode `everything` sẽ đặt loss lên cả 1194 token, pha loãng tín hiệu quyết định khoảng 30 lần.
 
 ## 2 · Train
-Config: [điền r, α, target modules, lr, epochs] · rows: [số] · thời gian: [số] phút.
-[viết 1–2 câu: loss nói gì, và vì sao không dùng nó để kết luận]
+Config: r=16, α=32, dropout 0.05, target all-linear, lr 2e-4 (cosine, warmup 10), 1 epoch, effective batch 8, fp16 trên T4 · rows: 1040 (1058 trajectory → 782 sau lọc verdict → 727 sau khử trùng → 1040 dòng quyết định, chỉ task train; split theo `task_id`, script assert không có task dev nào lọt vào) · 10.1M tham số train (1.67%) · 130 step · thời gian: 13.5 phút.
+Loss giảm từ 0.65 (step 5) xuống 0.003–0.005 (step 120–130): model gần như thuộc lòng 34k token supervised. Loss thấp chỉ nói model chép lại được dữ liệu train, không nói nó gọi tool đúng trên task chưa thấy, nên kết luận phải dựa vào pass^k trên dev ở §3.
 
-## 3 · Base vs adapted trên cùng dev task / benchmark item IDs (k = [số])
+## 3 · Base vs adapted trên cùng dev task / benchmark item IDs (k = 3)
+
+60 task dev mỗi contract, temperature 0.7, cùng `task_ids` cho mọi run (kiểm bằng `assert` và `verify.py`).
 
 | | prompt | pass^k | tokens / solved |
 |---|---|---|---|
-| base (prompt tốt nhất) | [điền mode] | [số] | [số] |
-| adapted | zero | [số] | [số] |
-| regression: contract còn lại | base → adapted | [số] → [số] | |
+| base (prompt tốt nhất) | few (4 ví dụ; zero chỉ được 0.07) | 0.27 | 13283 |
+| adapted | zero | 0.88 | 3600 |
+| regression: contract còn lại (sql, cùng prompt few) | base → adapted | 0.17 → 0.28 | |
 
-Kết luận: [viết: train có thắng prompt mạnh nhất không, trên contract nào, đổi lại cái gì]
+Kết luận: trên contract A (tool-call), adapter prompt zero thắng prompt tốt nhất của base rất rõ: pass^3 0.27 → 0.88 (pass^1 0.30 → 0.92), và tốn ít token hơn khoảng 3.7 lần mỗi lượt giải được (prompt few-shot dài 1920 token/call so với 1052, lại hỏng nhiều lượt). Lỗi còn lại của adapter tập trung ở task huỷ lô và đổi xe (`lô chưa bị huỷ` 6, `số xe bị đổi trạng thái = 0` 6). Contract B (SQL, không train) không bị hỏng mà còn tăng 0.17 → 0.28, nhưng phần tăng chủ yếu do format: base hay viết SQL trần không có khối ```` ```sql ```` (58 lượt sai format, format 0.68), adapted gần như luôn bọc đúng (4 lượt, format 0.98). Số lượt "kết quả lệch" không giảm, nên không thể nói adapter làm model viết SQL đúng hơn, chỉ là tuân thủ định dạng tốt hơn.
 
 ## 4 · Export
 | file | MB | pass^k |
 |---|---|---|
-| trước export (HF) | — | [số] |
-| [điền file] | [số] | [số] |
+| trước export (HF) | — | 0.90 |
+| n21-f16.gguf | 1198.2 | 0.87 |
+| n21-Q8_0.gguf | 639.4 | 0.87 |
+| n21-Q4_K_M.gguf | 396.7 | 0.83 |
 
-[viết 1–2 câu: export có làm mất gì không? template có nằm trong GGUF không?]
+(30 task dev đầu, k = 3, cùng task IDs; llama.cpp b12977, `llama-server --jinja`, có gửi `enable_thinking=false`.) Template có nằm trong GGUF (`template_in_gguf: true`) và format vẫn 1.00 ở cả ba file, nên contract không vỡ. f16 và Q8_0 kém HF 1 task (0.90 → 0.87), Q4_K_M kém 2 task (0.83); với 30 task mỗi task là 0.033, nên chênh lệch f16/Q8_0 nằm trong nhiễu lấy mẫu (đổi backend HF → llama.cpp), còn Q4_K_M có thể mất một chút thật.
 
 ## 5 · Điều chúng tôi chưa chắc
-[viết: giới hạn của phép đo: số task, k, một seed, máy khác nhau …]
+- Chỉ 60 task dev mỗi contract, k = 3, một seed train, một cấu hình; chưa có khoảng tin cậy. Bằng chứng nhiễu: base·tool·zero chạy hai lần trên Kaggle cho pass^3 0.0833 (lần đầu, bị dừng giữa chừng, không dùng) và 0.0667 (lần dùng trong bảng).
+- Base chỉ được thử zero và few (4 ví dụ), chưa thử many-shot (`--many`), nên "prompt tốt nhất" là tốt nhất trong hai mode đã thử.
+- Export chỉ đo trên 30/60 task; chênh lệch 1–2 task giữa các file không đủ để xếp hạng chắc chắn.
+- Regression SQL dương chủ yếu do format, phép đo không tách được "biết SQL hơn" với "bọc khối sql đúng hơn".
+- Train ở fp16 trên T4, eval HF ở fp32 (T4), mask audit trên laptop (bf16 không ảnh hưởng mask); chưa chạy các thí nghiệm bonus.

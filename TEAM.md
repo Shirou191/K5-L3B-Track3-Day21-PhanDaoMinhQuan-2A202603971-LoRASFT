@@ -1,27 +1,15 @@
 # LAB 21 · Nhóm
 
-Tên nhóm: [điền] · Lớp: [L3A / L3B] · Repo: [điền tên repo theo SUBMISSION.md]
+Tên nhóm: PhanDaoMinhQuan (cá nhân) · Lớp: L3B · Repo: K5-L3B-Track3-Day21-PhanDaoMinhQuan-2A202603971-LoRASFT
 
 | STT | Họ và tên | MSSV | Vai trò | Đã nộp link LMS |
 |---|---|---|---|---|
-| 1 | [điền] (trưởng nhóm) | [điền] | [điền] | [có / chưa] |
-| 2 | [điền] | [điền] | [điền] | [có / chưa] |
-| 3 | [điền] | [điền] | [điền] | [có / chưa] |
-
-Nhóm 1 người chỉ cần điền dòng 1. Xoá các dòng không dùng.
+| 1 | Phan Đào Minh Quân (trưởng nhóm) | 2A202603971 | làm toàn bộ (cá nhân) | chưa |
 
 # Cá nhân
 
-Mỗi thành viên có một mục, đặt tên theo mẫu `## HoVaTen-MSSV` (không dấu).
+## PhanDaoMinhQuan-2A202603971
 
-## NguyenVanA-2201234
-
-- Checkpoint đã làm: [CP1 / CP2 / CP3 / CP4]
-- Đã làm gì: [viết 2–3 câu]
-- Đóng góp: [số]%
-
-## HoVaTen-MSSV
-
-- Checkpoint đã làm: [điền]
-- Đã làm gì: [viết 2–3 câu]
-- Đóng góp: [số]%
+- Checkpoint đã làm: CP1 / CP2 / CP3 / CP4
+- Đã làm gì: Chạy mask audit và viết nhận xét về phần token mang loss; train LoRA r=16 all-linear trên Kaggle T4 (1040 dòng, 13.5 phút); so sánh base (zero/few) với adapted trên cùng 60 task dev, k = 3, kèm regression SQL; export GGUF f16/Q8_0/Q4_K_M và chạy lại dev slice trên llama-server.
+- Đóng góp: 100%
