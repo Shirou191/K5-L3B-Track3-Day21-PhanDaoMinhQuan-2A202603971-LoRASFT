@@ -3,7 +3,7 @@
 Nhóm: Phan Đào Minh Quân (cá nhân) · Máy: Kaggle GPU T4 (train + bước 3, 4); mask audit chạy trên laptop RTX 3050 4GB · Adapter: live do nhóm train (trên Kaggle)
 Đường: LogiX · Model: Qwen/Qwen3-0.6B
 Repo: K5-L3B-Track3-Day21-PhanDaoMinhQuan-2A202603971-LoRASFT · Thành viên và đóng góp: xem `TEAM.md`
-Link adapter / GGUF: adapter https://huggingface.co/pdmquan/n21-lora-qwen3-0.6b · GGUF (f16/Q8_0/Q4_K_M) chưa upload, nằm trong tab Output của notebook Kaggle `qunphanominh/lab21-kaggle` · Công cụ AI đã dùng: Claude Code (Claude Opus 5.5): dựng môi trường, notebook Kaggle, soạn nháp báo cáo từ `results/`
+Link adapter / GGUF: adapter https://huggingface.co/pdmquan/n21-lora-qwen3-0.6b · GGUF Q4_K_M https://huggingface.co/pdmquan/n21-lora-qwen3-0.6b/blob/main/n21-Q4_K_M.gguf (bản f16/Q8_0 không upload, chỉ có trong Output Kaggle) · Công cụ AI đã dùng: Claude Code (Claude Opus 5.5): dựng môi trường, notebook Kaggle, soạn nháp báo cáo từ `results/`
 
 ## 1 · Mask audit
 Chỉ 37/1194 token (3.1%) mang loss: đúng một khối `<tool_call>…</tool_call><|im_end|>` của quyết định cuối trong dòng. System prompt, luật, schema, câu user, các tool call trước đó và mọi `<tool_response>` chỉ là context, vì tool result là lời của database chứ không phải của model, train lên nó là dạy model tự bịa observation. Mode `everything` sẽ đặt loss lên cả 1194 token, pha loãng tín hiệu quyết định khoảng 30 lần.
