@@ -39,4 +39,20 @@ Kết luận: trên contract A (tool-call), adapter prompt zero thắng prompt t
 - Base chỉ được thử zero và few (4 ví dụ), chưa thử many-shot (`--many`), nên "prompt tốt nhất" là tốt nhất trong hai mode đã thử.
 - Export chỉ đo trên 30/60 task; chênh lệch 1–2 task giữa các file không đủ để xếp hạng chắc chắn.
 - Regression SQL dương chủ yếu do format, phép đo không tách được "biết SQL hơn" với "bọc khối sql đúng hơn".
-- Train ở fp16 trên T4, eval HF ở fp32 (T4), mask audit trên laptop (bf16 không ảnh hưởng mask); chưa chạy các thí nghiệm bonus.
+- Train ở fp16 trên T4, eval HF ở fp32 (T4), mask audit trên laptop (bf16 không ảnh hưởng mask). Bonus chỉ làm thí nghiệm `--no-template-kwargs` (§6); chưa làm sweep r × lr, q_proj,v_proj hay train cả hai contract.
+
+## 6 · Bonus: export không gửi `enable_thinking=false` (`--no-template-kwargs`)
+
+Thí nghiệm có kiểm soát (`tools/bonus_template_kwargs.py`): cùng file `n21-Q4_K_M.gguf`, cùng `llama-server --jinja` (b12977, GPU T4 trên Kaggle), cùng 30 task dev, k = 3, temperature 0.7, chỉ khác có gửi `chat_template_kwargs={"enable_thinking": false}` hay không. Số liệu: `results/bonus_template_kwargs.json`, `results/bonus-kwargs-{on,off}.json`.
+
+| | pass^k | pass^1 | format | token sinh / call | tokens / solved |
+|---|---|---|---|---|---|
+| có gửi (như lúc train) | 0.80 | 0.86 | 1.00 | 33.3 | 3313 |
+| không gửi | 0.23 | 0.43 | 0.96 | 131.8 | 5229 |
+
+Không gửi kwargs thì template trong GGUF quay về mặc định của Qwen3 là **thinking mode**: model viết một đoạn suy luận dài trong `<think>` (llama-server tách ra thành `reasoning_content`) trước khi gọi tool. Nhưng adapter được train trên prompt có khối `<think>
+
+</think>` rỗng (mask audit §1), nên prompt lúc inference không còn là prefix của text lúc train nữa: đây đúng là lỗi lệch template mà bước 1 cảnh báo. Hậu quả đo được: pass^3 giảm 0.80 → 0.23; lỗi số một là "không có câu trả lời cuối" (35 lượt), vì đoạn suy luận ăn hết ngân sách 160 token mỗi lượt (`finish_reason: length`, ví dụ task A-0021 trong probe) và lượt đó không có tool call lẫn câu trả lời; 20/90 episode dừng ngay lượt đầu. Ngoài ra có lỗi gọi trùng hành động (`số tin nhắn = 2, cần 1`: 6 lượt). Token sinh mỗi call tăng khoảng 4 lần (33 → 132), thời gian chạy gần gấp đôi (885 s → 1644 s). Kết luận: chat template và các switch của nó (`enable_thinking`) là một phần của contract, phải giống hệt lúc train; file GGUF mang template riêng nên phải đo lại sau export, không thể giả định.
+
+Giới hạn: ngân sách 160 token/lượt là mặc định của harness; với ngân sách lớn hơn, thinking mode có thể bớt lỗi cắt ngang nhưng tốn token hơn nữa. Lần chạy "có gửi" ở đây được 0.80, còn ở §4 là 0.83 (cùng file, một lần khác trên Kaggle): chênh 1 task, nằm trong nhiễu lấy mẫu; khoảng cách 0.57 giữa hai điều kiện lớn hơn nhiễu này rất nhiều.
+

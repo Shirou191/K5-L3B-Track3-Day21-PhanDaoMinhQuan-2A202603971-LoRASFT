@@ -1,0 +1,121 @@
+{
+ "gguf": "n21-Q4_K_M.gguf",
+ "n_tasks": 30,
+ "k": 3,
+ "backend": "llama-server b12977 --jinja, -ngl 99",
+ "kwargs_on": {
+  "pass_k": 0.8,
+  "pass1": 0.8556,
+  "format": 1.0,
+  "completion_tokens_per_call": 33.3,
+  "tokens_per_solved": 3313,
+  "wall_s": 885.2,
+  "failures": [
+   [
+    "số xe bị đổi trạng thái = 0, cần 1",
+    5
+   ],
+   [
+    "state không đổi nhưng câu trả lời nói đã huỷ",
+    3
+   ],
+   [
+    "lô chưa bị huỷ",
+    3
+   ],
+   [
+    "sai loại xe: truck, cần van",
+    1
+   ]
+  ]
+ },
+ "kwargs_off": {
+  "pass_k": 0.2333,
+  "pass1": 0.4333,
+  "format": 0.9568,
+  "completion_tokens_per_call": 131.8,
+  "tokens_per_solved": 5229,
+  "wall_s": 1643.9,
+  "failures": [
+   [
+    "không có câu trả lời cuối",
+    35
+   ],
+   [
+    "số tin nhắn = 2, cần 1",
+    6
+   ],
+   [
+    "lô chưa bị huỷ",
+    3
+   ],
+   [
+    "số ticket = 2, cần 1",
+    1
+   ]
+  ]
+ },
+ "delta_pass_k": -0.5667,
+ "probe_off": [
+  {
+   "task_id": "A-0019",
+   "finish_reason": "tool_calls",
+   "completion_tokens": 134,
+   "reasoning_content": "Okay, the user is asking about the current status of shipment LX-0195. I need to check if there's a function to get this information. Looking at the tools provided, there's a get_shipment function that requires a shipment_id. Since the user provided the shipment_id as LX-0195, I should call get_ship",
+   "content": "",
+   "tool_calls": [
+    "get_shipment"
+   ]
+  },
+  {
+   "task_id": "A-0021",
+   "finish_reason": "length",
+   "completion_tokens": 160,
+   "reasoning_content": "Okay, the user wants to notify a customer via zalo for shipment LX-0215. First, I need to confirm if the shipment is in transit. But according to the tools, I should call get_shipment first to check the status. Wait, but the user didn't mention the status yet. Maybe I should first get the shipment i",
+   "content": "",
+   "tool_calls": []
+  },
+  {
+   "task_id": "A-0022",
+   "finish_reason": "tool_calls",
+   "completion_tokens": 124,
+   "reasoning_content": "Okay, the user wants to create a ticket for shipment LX-0354 with priority high and reason \"giao sai địa chỉ\". Let me check the tools available. There's a create_ticket function that requires shipment_id, priority, and reason. I need to make sure all three are included. The parameters are straightfo",
+   "content": "",
+   "tool_calls": [
+    "create_ticket"
+   ]
+  }
+ ],
+ "probe_on": [
+  {
+   "task_id": "A-0019",
+   "finish_reason": "tool_calls",
+   "completion_tokens": 28,
+   "reasoning_content": "",
+   "content": "",
+   "tool_calls": [
+    "get_shipment"
+   ]
+  },
+  {
+   "task_id": "A-0021",
+   "finish_reason": "tool_calls",
+   "completion_tokens": 50,
+   "reasoning_content": "",
+   "content": "",
+   "tool_calls": [
+    "notify_customer"
+   ]
+  },
+  {
+   "task_id": "A-0022",
+   "finish_reason": "tool_calls",
+   "completion_tokens": 43,
+   "reasoning_content": "",
+   "content": "",
+   "tool_calls": [
+    "create_ticket"
+   ]
+  }
+ ]
+}
